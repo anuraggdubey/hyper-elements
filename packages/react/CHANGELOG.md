@@ -83,6 +83,10 @@ A `Link` with a class of its own (`attrs={{ class: "promo" }}`) keeps it beside 
 its class replaced them: in a `Page` such a link lost its `hidden`, phone and hover styles, and in an `Email` one
 hidden on desktop never showed on phones, and one hidden on phones showed there.
 
+What a `Page` hides on desktop is hidden from just past its phone width. Before, that started a whole pixel wider, so in
+a window between the two (480.5px, on a scaled screen) what's hidden on phones and what's hidden on desktop both showed.
+The page's stylesheet now says `@media (min-width: 480.02px)` for desktops, where it said `@media (min-width: 481px)`.
+
 ### A block map for every root
 
 `render(design, { blockMap: true })` now returns `blocks` for a Page, a Document (its print HTML) and a Canvas (as HTML),

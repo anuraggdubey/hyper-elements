@@ -97,7 +97,7 @@ describe("web HTML", () => {
     // The same rule is one class, written once.
     expect(hidePhoneAgain).toBe(hidePhone);
     expect(head).toContain(`.${hover}:hover,.${hover}:focus-visible{background-color:#000!important;color:#fff!important}`);
-    expect(head).toContain(`@media (min-width: 481px){.${hideDesktop}{display:none!important}}`);
+    expect(head).toContain(`@media (min-width: 480.02px){.${hideDesktop}{display:none!important}}`);
     expect(head).toContain(`@media (max-width: 480px){.${phone}{font-size:14px!important;padding:4px!important}.${hidePhone}{display:none!important}}`);
     expect(head.match(/display:none/g)).toHaveLength(2);
     expect(body).toContain('<p style="margin:0">plain</p>');
@@ -281,7 +281,7 @@ describe("web HTML", () => {
     const { head, body } = web(page([{ type: "Text", children: ["A"] }, section, { type: "Text", hidden: { desktop: true }, children: ["phones only"] }, section], { style: { gap: 16 }, mobile: { gap: 4 } }));
     const run = /<div class="(e[0-9a-z]{5}) (e[0-9a-z]{5})" style="width:100%;[^"]*"><p class="e[0-9a-z]{5}"[^>]*>phones only/.exec(body)!;
     // Desktop doesn't show the run: it's hidden there, and the flex gap beside it with it.
-    expect(head).toMatch(new RegExp(`@media \\(min-width: 481px\\)\\{[^}]*\\.${run[1]}\\{display:none!important\\}`));
+    expect(head).toMatch(new RegExp(`@media \\(min-width: 480\\.02px\\)\\{[^}]*\\.${run[1]}\\{display:none!important\\}`));
     expect(head).toContain(`.${run[2]}{gap:4px!important}`);
     expect(body).toMatch(/<main class="(e[0-9a-z]{5})"/);
   });

@@ -158,3 +158,32 @@ it("keeps a narrow Button's words whole, and still breaks a long link in text ra
   expect(columns).toEqual([200, 200]);
   expect(linkLines).toBeGreaterThan(1);
 });
+
+it("leaves no width between a Page's phones and its desktops, on a screen whose windows aren't whole pixels wide", async () => {
+  // Only a real scale factor gives a frame such a width: Playwright's emulated one rounds it.
+  const scaled = await chromium.launch({ args: ["--force-device-scale-factor=2"] });
+  try {
+    const page = await (await scaled.newContext({ viewport: null })).newPage();
+    const greeting = ["Hello ", { type: "MergeTag", props: { name: "first_name" }, hidden: { mobile: true } }, { type: "Span", hidden: { desktop: true }, children: ["there"] }];
+    const order = ["Order ", { type: "LineBreak", hidden: { desktop: true } }, "ready"];
+    const children = [greeting, order].map((children) => ({ type: "Text", children }));
+    for (const mobile of [480, 600]) {
+      const { html } = renderTemplate({ root: { type: "Page", props: { width: 900, breakpoints: { mobile } }, children } });
+      const shown: Record<string, string[]> = {};
+      for (const width of [mobile, mobile + 0.5, mobile + 1]) {
+        await page.setContent(`<iframe style="border:0;width:${width}px"></iframe>`);
+        await page.locator("iframe").evaluate((frame, html) => new Promise((done) => {
+          (frame as HTMLIFrameElement).onload = done;
+          (frame as HTMLIFrameElement).srcdoc = html;
+        }).then(() => undefined), html);
+        const frame = page.frames()[1];
+        expect(await frame.evaluate(() => document.documentElement.getBoundingClientRect().width)).toBe(width);
+        shown[width] = await frame.locator("p").allInnerTexts();
+      }
+      const desktop = ["Hello {{first_name}}", "Order ready"];
+      expect(shown).toEqual({ [mobile]: ["Hello there", "Order\nready"], [mobile + 0.5]: desktop, [mobile + 1]: desktop });
+    }
+  } finally {
+    await scaled.close();
+  }
+});
