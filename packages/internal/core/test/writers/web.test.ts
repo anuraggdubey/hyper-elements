@@ -107,6 +107,14 @@ describe("web HTML", () => {
     expect(() => web(page([]), { classPrefix: "1x" })).toThrow(/class prefix/);
   });
 
+  it("keeps a Link's own class beside the classes for its phone styles, hiding and hover", () => {
+    const link = { type: "Link", props: { href: "#", attrs: { class: "promo", "data-x": "1" } }, children: ["Go"] };
+    const anchor = (more: object) => /<a [^>]*>/.exec(web(page([{ type: "Text", children: [{ ...link, ...more }] }])).body)![0];
+    expect(anchor({})).toContain('class="promo"');
+    expect(anchor({ hidden: { desktop: true } })).toMatch(/class="e[0-9a-z]{5} promo"/);
+    expect(anchor({ hidden: { mobile: true }, mobile: { fontSize: 12 }, hover: { color: "#f00" } })).toMatch(/class="(e[0-9a-z]{5} ){3}promo" [^>]*data-x="1"/);
+  });
+
   it("is on a phone where a wider page is when it's drawn as part of one (phoneBelow), and fills the window there past its width", () => {
     const words = [{ type: "Text", hidden: { mobile: true }, mobile: { fontSize: 20 }, children: ["Words"] }];
     const part = (children: unknown[], width: number) => ({ root: { type: "Page", props: { width, breakpoints: { mobile: 360 } }, children } });

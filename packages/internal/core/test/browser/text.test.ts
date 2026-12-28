@@ -42,6 +42,20 @@ for (const root of ["Page", "Email"] as const) {
     expect(device === "mobile" ? desktop : mobile).toEqual(["Hello {{first_name}}", "Order\nready"]);
   });
 
+  it.each(["mobile", "desktop"] as const)(`shows a merge tag or its fallback link, whatever the link's class, with the tag hidden on %s (${root})`, async (device) => {
+    const hidden = { [device]: true };
+    const fallback = { type: "Link", props: { href: "https://example.com", attrs: { class: "promo" } }, hidden: device === "mobile" ? { desktop: true } : { mobile: true }, children: ["there"] };
+    const children = [{ type: "Text", children: ["Hello ", { type: "MergeTag", props: { name: "first_name" }, hidden }, fallback] }];
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    await page.setContent(renderTemplate({ root: { type: root, props: { width: 600 }, children } }).html);
+    const desktop = await page.locator("p").innerText();
+    await page.setViewportSize({ width: 375, height: 600 });
+    const mobile = await page.locator("p").innerText();
+    await page.close();
+    expect(device === "mobile" ? mobile : desktop).toBe("Hello there");
+    expect(device === "mobile" ? desktop : mobile).toBe("Hello {{first_name}}");
+  });
+
   it(`keeps a line with a superscript or subscript as tall as one without (${root})`, async () => {
     const page = await browser.newPage();
     await page.setContent(renderTemplate(template(root)).html);

@@ -7,8 +7,7 @@ import type { Component } from "./context";
 export const Link: Component = ({ node, style, parent, placement, classes, children }) => (
   <a
     id={node.id}
-    class={classes()}
-    {...link(node.props)}
+    {...link(node.props, classes())}
     style={[placement, textDeclarations(node.text, parent.text, ["color"]), { textDecoration: style.textDecoration, backgroundColor: style.backgroundColor }]}
   >
     {children()}
